@@ -10,42 +10,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    container:
+      image: ghcr.io/cirruslabs/android-sdk:35
 
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Extrair arquivos do aplicativo
+      - name: Extrair projeto
         run: |
           unzip -o XP_FF_Calculator_1_1_Projeto.zip -d .
           test -f settings.gradle
           test -d app
 
-      - name: Configurar Java
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Android SDK
+      - name: Compilar APK
         run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/16.0/bin:$ANDROID_HOME/platform-tools:$PATH"
-          yes | sdkmanager --licenses || true
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+          gradle --no-daemon assembleDebug
 
-      - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Compilar aplicativo
-        run: gradle --no-daemon assembleDebug
-
-      - name: Disponibilizar APK
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: XP-FF-Calculator-1.1
