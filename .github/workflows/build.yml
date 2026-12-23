@@ -4,7 +4,8 @@ name: Build XP-FF Calculator 1.1
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -14,18 +15,21 @@ jobs:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Configurar Java
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Aceitar licenças Android
-        run: yes | sdkmanager --licenses || true
-
-      - name: Instalar Android SDK
+      - name: Verificar projeto e Android SDK
         run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+          echo "Verificando arquivos..."
+          ls -la
+          test -f settings.gradle
+          test -d app
+          echo "Verificando Android SDK..."
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -35,8 +39,9 @@ jobs:
       - name: Compilar APK
         run: gradle --no-daemon assembleDebug
 
-      - name: Enviar APK
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: XP-FF-Calculator-1.1
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
